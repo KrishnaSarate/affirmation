@@ -1,55 +1,39 @@
 # Affirmation
 
-Expo + React Native app to browse affirmations by topic, save favorites, and switch between swipe cards and a list view.
+A small Expo + React Native app for browsing positive affirmations.
 
-## Run
+Pick a topic (Confidence, Calm, or Motivation), swipe through cards one at a time, save favorites, or switch to a 2-column list view. Favorites are stored on the device with AsyncStorage, so they stay after you close the app. A short first-run tour walks through the main controls. All content comes from local JSON — no backend or API.
+
+## Setup
 
 ```bash
 npm install
 npx expo start
 ```
 
-Use Expo Go, an iOS simulator, or an Android emulator. After NativeWind/Metro config changes:
+Open with Expo Go on a phone, or use an iOS/Android simulator.
+
+If Metro acts up after config changes:
 
 ```bash
 npx expo start -c
 ```
 
-## What’s included
-
-- Topics: Confidence, Calm, Motivation
-- Swipe deck (`react-native-deck-swiper`) plus Back / Favorite / Next controls
-- Favorites stored locally with AsyncStorage
-- Optional list view (2-column grid)
-- First-run Guideway tour
-- Sample data from `src/data/affirmations.json` (no backend)
-
-## Layout
+## Project layout
 
 ```
 src/
-  app/            # Expo Router screens
-  components/     # TopicChips, SwipeDeck, AffirmationGrid, ActionBar
-  hooks/          # useFavorites
+  app/            # screens (Expo Router)
+  components/     # topic chips, swipe deck, list grid, action bar
+  hooks/          # favorites persistence
   constants/      # theme tokens
   types/
-  tour.ts
+  tour.ts         # first-run walkthrough steps
   data/affirmations.json
-patches/          # RN compatibility fixes for deck-swiper + guideway
+patches/          # small RN compatibility fixes (applied on npm install)
 ```
-
-`patch-package` reapplies the patches on `npm install`.
-
-## Replay the tour
-
-```ts
-await AsyncStorage.removeItem("guideway:seen:welcome");
-```
-
-Then reload the app.
 
 ## Notes
 
-- Favorites stay on device only
-- No favorites-only screen
-- No auth, paywall, or API
+- Favorites are local only (no sync)
+- No auth, paywall, or remote API
