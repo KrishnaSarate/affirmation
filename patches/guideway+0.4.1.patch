@@ -1,0 +1,73 @@
+diff --git a/node_modules/guideway/lib/commonjs/TourProvider.js b/node_modules/guideway/lib/commonjs/TourProvider.js
+index 25c544c..34dccad 100644
+--- a/node_modules/guideway/lib/commonjs/TourProvider.js
++++ b/node_modules/guideway/lib/commonjs/TourProvider.js
+@@ -45,10 +45,11 @@ function TourProvider({
+   const [state, dispatch] = (0, _react.useReducer)(_machine.reducer, tours, _machine.initialState);
+   const registry = (0, _react.useRef)(new Map());
+   const [currentRect, setCurrentRect] = (0, _react.useState)(null);
+-  const {
+-    width,
+-    height
+-  } = (0, _reactNative.useWindowDimensions)();
++  const windowDims = (0, _reactNative.useWindowDimensions)();
++  // Cover nav-bar / edge-to-edge gaps: window can be shorter than the drawn area.
++  const screenDims = _reactNative.Dimensions.get('screen');
++  const width = Math.max(windowDims.width, screenDims.width);
++  const height = Math.max(windowDims.height, screenDims.height) + (insets?.bottom ?? 0);
+   const systemScheme = (0, _reactNative.useColorScheme)();
+   const x = (0, _reactNativeReanimated.useSharedValue)(0);
+   const y = (0, _reactNativeReanimated.useSharedValue)(0);
+diff --git a/node_modules/guideway/lib/module/TourProvider.js b/node_modules/guideway/lib/module/TourProvider.js
+index bdc6474..8802fe8 100644
+--- a/node_modules/guideway/lib/module/TourProvider.js
++++ b/node_modules/guideway/lib/module/TourProvider.js
+@@ -1,7 +1,7 @@
+ "use strict";
+ 
+ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+-import { Keyboard, Platform, useColorScheme, useWindowDimensions } from 'react-native';
++import { Dimensions, Keyboard, Platform, useColorScheme, useWindowDimensions } from 'react-native';
+ import { useSharedValue, withTiming } from 'react-native-reanimated';
+ import { reducer, initialState, getActiveTour, getCurrentStep, isLast, activeStepCount, progress as progressOf } from "./engine/machine.js";
+ import { measureTarget, padRect, scrollTargetIntoView } from "./measure.js";
+@@ -40,10 +40,11 @@ export function TourProvider({
+   const [state, dispatch] = useReducer(reducer, tours, initialState);
+   const registry = useRef(new Map());
+   const [currentRect, setCurrentRect] = useState(null);
+-  const {
+-    width,
+-    height
+-  } = useWindowDimensions();
++  const windowDims = useWindowDimensions();
++  // Cover nav-bar / edge-to-edge gaps: window can be shorter than the drawn area.
++  const screenDims = Dimensions.get('screen');
++  const width = Math.max(windowDims.width, screenDims.width);
++  const height = Math.max(windowDims.height, screenDims.height) + (insets?.bottom ?? 0);
+   const systemScheme = useColorScheme();
+   const x = useSharedValue(0);
+   const y = useSharedValue(0);
+diff --git a/node_modules/guideway/src/TourProvider.tsx b/node_modules/guideway/src/TourProvider.tsx
+index c988cc7..0120410 100644
+--- a/node_modules/guideway/src/TourProvider.tsx
++++ b/node_modules/guideway/src/TourProvider.tsx
+@@ -1,5 +1,5 @@
+ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+-import { Keyboard, Platform, useColorScheme, useWindowDimensions } from 'react-native';
++import { Dimensions, Keyboard, Platform, useColorScheme, useWindowDimensions } from 'react-native';
+ import { useSharedValue, withTiming } from 'react-native-reanimated';
+ import {
+   reducer,
+@@ -74,7 +74,11 @@ export function TourProvider({
+   const [state, dispatch] = useReducer(reducer, tours, initialState);
+   const registry = useRef<TargetRegistry>(new Map());
+   const [currentRect, setCurrentRect] = useState<TargetRect | null>(null);
+-  const { width, height } = useWindowDimensions();
++  // Cover nav-bar / edge-to-edge gaps: window can be shorter than the drawn area.
++  const windowDims = useWindowDimensions();
++  const screenDims = Dimensions.get('screen');
++  const width = Math.max(windowDims.width, screenDims.width);
++  const height = Math.max(windowDims.height, screenDims.height) + (insets?.bottom ?? 0);
+   const systemScheme = useColorScheme();
+ 
+   const x = useSharedValue(0);

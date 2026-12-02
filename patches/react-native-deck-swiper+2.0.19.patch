@@ -1,0 +1,59 @@
+diff --git a/node_modules/react-native-deck-swiper/Swiper.js b/node_modules/react-native-deck-swiper/Swiper.js
+index ba9fafe..649da4c 100644
+--- a/node_modules/react-native-deck-swiper/Swiper.js
++++ b/node_modules/react-native-deck-swiper/Swiper.js
+@@ -1,5 +1,5 @@
+ import React, { Component } from 'react'
+-import { PanResponder, Text, View, Dimensions, Animated, InteractionManager } from 'react-native'
++import { PanResponder, Text, View, Dimensions, Animated } from 'react-native'
+ import PropTypes from 'prop-types'
+ import isEqual from 'lodash/isEqual'
+ 
+@@ -88,7 +88,8 @@ class Swiper extends Component {
+ 
+   componentWillUnmount = () => {
+     this._mounted = false;
+-    InteractionManager.runAfterInteractions(this.componentWillUnmountAfterInteractions.bind(this));
++    // InteractionManager was removed in newer RN — clean up immediately.
++    this.componentWillUnmountAfterInteractions();
+   }
+ 
+   getCardStyle = () => {
+@@ -624,12 +625,14 @@ class Swiper extends Component {
+       ? this.interpolateCardOpacity()
+       : 1
+     const rotation = this.interpolateRotation()
++    const stackSize = this.props.stackSize || 3
+ 
+     return [
+       styles.card,
+       this.getCardStyle(),
+       {
+-        zIndex: 1,
++        // Positive zIndex — negative values break the stack on RN 0.76+
++        zIndex: stackSize + 1,
+         opacity: opacity,
+         transform: [
+           { translateX: this.state.pan.x },
+@@ -645,7 +648,7 @@ class Swiper extends Component {
+     styles.card,
+     this.getCardStyle(),
+     {
+-      zIndex: position * -1,
++      zIndex: (this.props.stackSize || 3) - position,
+       transform: [{ scale: this.state[`stackScale${position}`] }, { translateY: this.state[`stackPosition${position}`] }]
+     },
+     this.props.cardStyle
+diff --git a/node_modules/react-native-deck-swiper/styles.js b/node_modules/react-native-deck-swiper/styles.js
+index f5f77fe..8fb9350 100644
+--- a/node_modules/react-native-deck-swiper/styles.js
++++ b/node_modules/react-native-deck-swiper/styles.js
+@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
+   },
+   container: {
+     alignItems: 'stretch',
+-    position: 'absolute',
++    position: 'relative',
+     top: 0,
+     left: 0,
+     right: 0,
